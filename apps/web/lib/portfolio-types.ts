@@ -20,6 +20,8 @@ export interface PortfoliosPayload {
   updatedAt: string;
 }
 
+export const EMPTY_PORTFOLIOS: PortfoliosPayload = { portfolios: [], updatedAt: new Date(0).toISOString() };
+
 export interface PortfolioQuote {
   symbol: string;
   name: string;

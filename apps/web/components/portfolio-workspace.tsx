@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { usePortfolios } from "@/hooks/use-portfolios";
-import { holdingMetrics, normalizeSymbol, portfolioMetrics } from "@/lib/portfolio-calculations";
+import { createPortfolioSyncToken, readPortfolioSyncToken, usePortfolios } from "@/hooks/use-portfolios";
+import { holdingMetrics, MAX_HOLDINGS, MAX_PORTFOLIOS, normalizeSymbol, portfolioMetrics } from "@/lib/portfolio-calculations";
 import type { PortfolioHolding, PortfolioQuote } from "@/lib/portfolio-types";
+
 import { PortfolioTickerChart } from "@/components/portfolio-ticker-chart";
 import { PortfolioComparison } from "@/components/portfolio-comparison";
 
@@ -89,8 +90,23 @@ function EditableNumber({ value, label, onCommit }: { value: number; label: stri
   return <input aria-label={label} inputMode="decimal" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} className="form-control w-24 px-2 py-1.5 text-right tabular-nums" />;
 }
 
+const loadingMessage = <div role="status" className="panel p-8 text-sm text-[color:var(--ink-faint)]">Loading saved portfolios…</div>;
+
 export function PortfolioWorkspace() {
-  const store = usePortfolios();
+  const [token, setToken] = useState<string | null>();
+  useEffect(() => {
+    const readConnection = () => setToken(readPortfolioSyncToken());
+    readConnection();
+    window.addEventListener("hashchange", readConnection);
+    return () => window.removeEventListener("hashchange", readConnection);
+  }, []);
+
+  if (token === undefined) return loadingMessage;
+  return <PortfolioContent key={token ?? "device"} syncToken={token} onEnableSync={() => setToken(createPortfolioSyncToken())} />;
+}
+
+function PortfolioContent({ syncToken, onEnableSync }: { syncToken: string | null; onEnableSync: () => void }) {
+  const store = usePortfolios(syncToken);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [showCreate, setShowCreate] = useState(false);
@@ -101,7 +117,8 @@ export function PortfolioWorkspace() {
   const [quoteError, setQuoteError] = useState("");
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [undo, setUndo] = useState<{ message: string; restore: () => void } | null>(null);
-  const [syncNotice, setSyncNotice] = useState("");
+  const [linkNotice, setLinkNotice] = useState("");
+  const [visibleLink, setVisibleLink] = useState("");
   const [showComparison, setShowComparison] = useState(false);
   const active = store.portfolios.find((portfolio) => portfolio.id === activeId) ?? store.portfolios[0];
 
@@ -145,14 +162,22 @@ export function PortfolioWorkspace() {
     return () => window.clearTimeout(timer);
   }, [undo]);
   useEffect(() => {
-    if (!syncNotice) return;
-    const timer = window.setTimeout(() => setSyncNotice(""), 6_000);
+    if (!linkNotice) return;
+    const timer = window.setTimeout(() => setLinkNotice(""), 5_000);
     return () => window.clearTimeout(timer);
-  }, [syncNotice]);
+  }, [linkNotice]);
   const metrics = useMemo(() => active ? portfolioMetrics(active, quotes) : null, [active, quotes]);
   const tiles = useMemo(() => active ? treemap(active.holdings, quotes) : [], [active, quotes]);
 
-  if (!store.loaded) return <div className="panel p-8 text-sm text-[color:var(--ink-faint)]">Loading saved portfolios…</div>;
+  const syncAction = <button onClick={store.retrySync} className="min-h-11 text-cyan-300">Try again</button>;
+
+  if (!store.loaded) return store.syncError ? <div className="panel space-y-2 p-8 text-sm" role="status">
+    <p>{store.syncError}</p>
+    {syncAction}
+  </div> : loadingMessage;
+
+  const syncLabel = !syncToken ? "This device" : store.conflict ? "Review changes" : store.syncError ? "Sync paused"
+    : store.syncing ? "Syncing" : store.syncPending ? "Pending sync" : store.checked ? "Synced" : "Checking sync…";
 
   function create(event: FormEvent) {
     event.preventDefault();
@@ -179,37 +204,61 @@ export function PortfolioWorkspace() {
     setUndo({ message: `Removed ${holding.symbol}.`, restore: () => store.restoreHolding(portfolioId, holding, index) });
   }
 
-  async function connectAnotherDevice() {
-    if (!store.syncLink) return;
+  async function copyPrivateLink() {
+    if (!syncToken) return;
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.hash = new URLSearchParams({ "portfolio-sync": syncToken }).toString();
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "My portfolio workspace", text: "Open this private link once to sync this portfolio workspace.", url: store.syncLink });
-        setSyncNotice("Private sync link shared.");
-      } else {
-        await navigator.clipboard.writeText(store.syncLink);
-        setSyncNotice("Private sync link copied. Open it once on your other device.");
-      }
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      window.prompt("Copy this private sync link and open it once on your other device:", store.syncLink);
+      await navigator.clipboard.writeText(url.href);
+      setVisibleLink("");
+      setLinkNotice("Private link copied.");
+    } catch {
+      setVisibleLink(url.href);
     }
   }
 
-  return <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+  return <>
+    {!syncToken ? <div className="panel mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+      <p>Open your private portfolio link to sync an existing portfolio on this device.</p>
+      <button type="button" onClick={() => {
+        try { onEnableSync(); } catch { setLinkNotice("This browser could not save private access."); }
+      }} className="min-h-11 rounded-lg border border-cyan-400/30 px-3 font-semibold text-cyan-300">Set up sync</button>
+    </div> : null}
+    {store.syncError || store.storageError || store.conflict || store.deviceCopies ? <div className="panel mb-5 space-y-2 px-4 py-3 text-sm" role="status">
+      {store.storageError ? <p>This browser could not save a local copy.</p> : null}
+      {store.syncError ? <div className="flex flex-wrap items-center gap-3"><p>{store.syncError}</p>{syncAction}</div> : null}
+      {store.conflict ? <p>The same portfolio changed on another device. {store.canRecover ? "Choose the synced version or save your edits as a separate copy." : "Load the synced version to continue."}</p>
+        : store.deviceCopies ? <p>This browser has portfolios that differ from your synced portfolios.</p> : null}
+      {store.conflict || store.deviceCopies ? <div className="flex flex-wrap gap-3">
+        {store.conflict ? <button onClick={store.acceptSyncedPortfolios} className="min-h-11 rounded-lg border border-[color:var(--line)] px-3">Use synced version</button> : null}
+        {store.canRecover ? <button onClick={store.recoverDevicePortfolios} className="min-h-11 rounded-lg border border-cyan-400/30 px-3 text-cyan-300">
+          {store.conflict ? "Save device copies" : "Add device portfolios"}
+        </button> : null}
+        {!store.canRecover && store.deviceCopies > 0 ? <p className="self-center">The portfolio limit leaves no room for these copies.</p> : null}
+      </div> : null}
+    </div> : null}
+    <fieldset disabled={store.conflict} className="grid min-w-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <legend className="sr-only">Manage portfolios</legend>
     <aside className="panel h-fit overflow-hidden lg:sticky lg:top-24">
-      <div className="border-b border-[color:var(--line)] p-4"><p className="text-xs font-semibold uppercase tracking-[.14em] text-[color:var(--ink-faint)]">Portfolios</p></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--line)] p-4"><p className="text-xs font-semibold uppercase tracking-[.14em] text-[color:var(--ink-faint)]">Portfolios</p><span role="status" className="text-xs text-[color:var(--ink-faint)]">{syncLabel}</span></div>
+      {syncToken ? <details className="px-4">
+        <summary className="cursor-pointer py-2 text-xs text-[color:var(--ink-faint)]">Device access</summary>
+        <button type="button" onClick={() => void copyPrivateLink()} className="min-h-11 text-xs text-cyan-300">Copy private link</button>
+        {visibleLink ? <input aria-label="Private portfolio link" readOnly value={visibleLink} onFocus={(event) => event.currentTarget.select()} className="form-control mb-2 w-full px-2 py-1 text-xs" /> : null}
+      </details> : null}
+      {linkNotice ? <p role="status" className="px-4 text-xs text-[color:var(--ink-faint)]">{linkNotice}</p> : null}
       <div className="space-y-1 p-2">{store.portfolios.map((portfolio) => <button key={portfolio.id} onClick={() => { setActiveId(portfolio.id); setShowAdd(false); setShowComparison(false); }} className={`w-full rounded-lg px-3 py-3 text-left transition ${!showComparison && active?.id === portfolio.id ? "border border-cyan-400/30 bg-cyan-400/10 text-cyan-200" : "border border-transparent text-[color:var(--ink-soft)] hover:bg-white/5"}`}>
         <span className="block truncate text-sm font-semibold">{portfolio.name}</span><span className="mt-0.5 block text-[11px] opacity-65">{portfolio.holdings.length} {portfolio.holdings.length === 1 ? "position" : "positions"}</span>
       </button>)}</div>
-      <div className="space-y-2 border-t border-[color:var(--line)] p-3">{showCreate ? <form onSubmit={create} className="space-y-2"><input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Portfolio name" className="form-control w-full px-3 py-2 text-sm" /><div className="flex gap-2"><button className="flex-1 rounded-lg bg-cyan-400 px-2 py-2 text-xs font-semibold text-slate-950">Create</button><button type="button" onClick={() => setShowCreate(false)} className="rounded-lg border border-[color:var(--line)] px-2 py-2 text-xs">Cancel</button></div></form> : <button onClick={() => setShowCreate(true)} className="w-full rounded-lg border border-dashed border-[color:var(--line-strong)] px-3 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-400/5">+ New portfolio</button>}<button type="button" onClick={() => { setShowComparison(true); setShowAdd(false); }} className={`w-full rounded-lg border px-3 py-2 text-sm font-semibold ${showComparison ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200" : "border-[color:var(--line)] text-[color:var(--ink-soft)] hover:bg-white/5"}`}>Compare portfolios</button></div>
+      <div className="space-y-2 border-t border-[color:var(--line)] p-3">{showCreate ? <form onSubmit={create} className="space-y-2"><input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Portfolio name" className="form-control w-full px-3 py-2 text-sm" /><div className="flex gap-2"><button className="flex-1 rounded-lg bg-cyan-400 px-2 py-2 text-xs font-semibold text-slate-950">Create</button><button type="button" onClick={() => setShowCreate(false)} className="rounded-lg border border-[color:var(--line)] px-2 py-2 text-xs">Cancel</button></div></form> : <button onClick={() => setShowCreate(true)} disabled={store.portfolios.length >= MAX_PORTFOLIOS} className="w-full rounded-lg border border-dashed border-[color:var(--line-strong)] px-3 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-400/5 disabled:opacity-50">+ New portfolio</button>}<button type="button" onClick={() => { setShowComparison(true); setShowAdd(false); }} className={`w-full rounded-lg border px-3 py-2 text-sm font-semibold ${showComparison ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200" : "border-[color:var(--line)] text-[color:var(--ink-soft)] hover:bg-white/5"}`}>Compare portfolios</button></div>
     </aside>
 
     <section className="min-w-0 space-y-5">
       {showComparison ? <PortfolioComparison portfolios={store.portfolios} onOpenPortfolio={(portfolioId) => { setActiveId(portfolioId); setShowComparison(false); }} /> : active ? <>
         <div className="panel overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--line)] p-5">
-            <div><div className="flex items-center gap-2"><h2 className="text-xl font-semibold">{active.name}</h2><span className="rounded-full border border-[color:var(--line)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[color:var(--ink-faint)]">{store.syncing ? "Syncing" : store.syncPending ? "Pending sync" : store.syncEnabled ? "Synced privately" : "Saved locally"}</span></div><p className="mt-1 text-xs text-[color:var(--ink-faint)]">A hypothetical strategy workspace. Cost basis uses your entered trade price; estimates use the latest available quote.</p>{syncNotice ? <p role="status" className="mt-2 text-xs text-emerald-300">{syncNotice}</p> : null}</div>
-            <div className="flex flex-wrap gap-2"><button onClick={() => setShowAdd(true)} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950">+ Add position</button><button onClick={() => void connectAnotherDevice()} disabled={!store.syncLink} className="rounded-lg border border-cyan-400/25 px-3 py-2 text-sm text-cyan-200 disabled:opacity-50">Connect another device</button><button onClick={() => void refreshQuotes()} disabled={quoteLoading} className="rounded-lg border border-[color:var(--line)] px-3 py-2 text-sm disabled:opacity-50">{quoteLoading ? "Refreshing…" : "Refresh prices"}</button><button onClick={() => setAutoRefresh((enabled) => !enabled)} aria-pressed={autoRefresh} className={`rounded-lg border px-3 py-2 text-sm ${autoRefresh ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" : "border-[color:var(--line)]"}`}>Live {autoRefresh ? "on" : "off"}</button><button onClick={() => { const name = window.prompt("Rename portfolio", active.name); if (name) store.renamePortfolio(active.id, name); }} className="rounded-lg border border-[color:var(--line)] px-3 py-2 text-sm">Rename</button>{store.portfolios.length > 1 ? <button onClick={removePortfolio} className="rounded-lg border border-rose-400/25 px-3 py-2 text-sm text-rose-300">Delete</button> : null}</div>
+            <div><h2 className="text-xl font-semibold">{active.name}</h2><p className="mt-1 text-xs text-[color:var(--ink-faint)]">A hypothetical strategy workspace. Cost basis uses your entered trade price; estimates use the latest available quote.</p></div>
+            <div className="flex flex-wrap gap-2"><button onClick={() => setShowAdd(true)} disabled={active.holdings.length >= MAX_HOLDINGS} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">+ Add position</button><button onClick={() => void refreshQuotes()} disabled={quoteLoading} className="rounded-lg border border-[color:var(--line)] px-3 py-2 text-sm disabled:opacity-50">{quoteLoading ? "Refreshing…" : "Refresh prices"}</button><button onClick={() => setAutoRefresh((enabled) => !enabled)} aria-pressed={autoRefresh} className={`rounded-lg border px-3 py-2 text-sm ${autoRefresh ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" : "border-[color:var(--line)]"}`}>Live {autoRefresh ? "on" : "off"}</button><button onClick={() => { const name = window.prompt("Rename portfolio", active.name); if (name) store.renamePortfolio(active.id, name); }} className="rounded-lg border border-[color:var(--line)] px-3 py-2 text-sm">Rename</button>{store.portfolios.length > 1 ? <button onClick={removePortfolio} className="rounded-lg border border-rose-400/25 px-3 py-2 text-sm text-rose-300">Delete</button> : null}</div>
           </div>
           <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryCard label="Amount invested" value={fmtMoney(metrics?.cost ?? 0)} detail={`${active.holdings.length} saved ${active.holdings.length === 1 ? "position" : "positions"}`} />
@@ -231,10 +280,11 @@ export function PortfolioWorkspace() {
         </div>
 
         {active.holdings.length ? <div className="panel overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--line)] px-5 py-4"><div><h3 className="font-semibold">Portfolio map</h3><p className="mt-0.5 text-xs text-[color:var(--ink-faint)]">Tile size = market value; color = gain or loss since your trade.</p></div><div className="flex items-center gap-3 text-[10px] uppercase tracking-wider text-[color:var(--ink-faint)]"><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> Loss</span><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-slate-500" /> No quote</span><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Gain</span></div></div><div className="p-3"><div className="relative h-[420px] overflow-hidden rounded-lg border border-[color:var(--line)] bg-[#07111d]">{tiles.map((tile) => { const result = holdingMetrics(tile.holding, tile.quote); return <div key={tile.holding.id} className="absolute flex items-center justify-center overflow-hidden border border-[#07111d] p-2 text-center transition-opacity hover:opacity-90" style={{ left: `${tile.x}%`, top: `${tile.y}%`, width: `${tile.width}%`, height: `${tile.height}%`, background: tileColor(result.gainPct) }} title={`${tile.holding.symbol}: ${fmtMoney(result.marketValue ?? result.cost)}, ${fmtPct(result.gainPct)}`}><div><p className="font-semibold text-white" style={{ fontSize: tile.width > 25 && tile.height > 25 ? "1.5rem" : ".85rem" }}>{tile.holding.symbol}</p>{tile.width > 12 && tile.height > 12 ? <p className="text-xs tabular-nums text-white/85">{fmtPct(result.gainPct)}</p> : null}</div></div>; })}</div></div></div> : null}
-        <p className="px-1 text-[11px] leading-relaxed text-[color:var(--ink-faint)]">Your private sync link is the key to this workspace: anyone with it can access the portfolios, and it cannot be recovered if every paired device and saved copy is lost. Quotes are delayed or latest-available observations from Yahoo Finance and may not reflect executable prices. Live mode refreshes visible, open-market portfolios every five minutes and pauses when the tab is hidden or all quotes report a closed market. Gains are hypothetical unrealized estimates before fees, taxes, dividends, splits, and currency effects.</p>
+        <p className="px-1 text-[11px] leading-relaxed text-[color:var(--ink-faint)]">Quotes are delayed or latest-available observations from Yahoo Finance and may not reflect executable prices. Live mode refreshes visible, open-market portfolios every five minutes and pauses when the tab is hidden or all quotes report a closed market. Gains are hypothetical unrealized estimates before fees, taxes, dividends, splits, and currency effects.</p>
       </> : <div className="panel p-10 text-center"><p>Create a portfolio to begin.</p><button onClick={() => setShowCreate(true)} className="mt-3 rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950">New portfolio</button></div>}
     </section>
     {undo ? <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-[color:var(--line-strong)] bg-[#0b1a2a] px-4 py-3 text-sm shadow-2xl"><span>{undo.message}</span><button onClick={() => { undo.restore(); setUndo(null); }} className="font-semibold text-cyan-300">Undo</button><button onClick={() => setUndo(null)} aria-label="Dismiss" className="text-[color:var(--ink-faint)]">×</button></div> : null}
-  </div>;
+    </fieldset>
+  </>;
 }
 // End portfolio workspace.

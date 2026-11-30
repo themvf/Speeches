@@ -17,8 +17,8 @@ export type PortfolioMetrics = {
   pricedHoldings: number;
 };
 
-const MAX_PORTFOLIOS = 50;
-const MAX_HOLDINGS = 200;
+export const MAX_PORTFOLIOS = 50;
+export const MAX_HOLDINGS = 200;
 
 function finitePositive(value: unknown): number | null {
   const number = typeof value === "number" ? value : Number(value);
