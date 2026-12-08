@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T23:33:50Z",
+ "generatedAt": "2026-12-08T21:45:42Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 884,
  "industries": [
@@ -8816,22 +8816,6 @@
    ]
   },
   {
-   "sic": "2090",
-   "label": "Miscellaneous Food Preparations & Kindred Products",
-   "tickers": [
-    {
-     "ticker": "MKC",
-     "name": "Mccormick & Co Inc",
-     "cik": "63754",
-     "revenue": 1873900000.0,
-     "profit": 1016200000.0,
-     "expenses": 857700000.0,
-     "periodEnd": "2026-02-28",
-     "filed": "2026-03-31"
-    }
-   ]
-  },
-  {
    "sic": "1090",
    "label": "Miscellaneous Metal Ores",
    "tickers": [
@@ -9983,6 +9967,22 @@
      "sharesOutstanding": 126086389.0,
      "periodEnd": "2026-03-31",
      "filed": "2026-05-01"
+    }
+   ]
+  },
+  {
+   "sic": "2090",
+   "label": "Miscellaneous Food Preparations & Kindred Products",
+   "tickers": [
+    {
+     "ticker": "MKC",
+     "name": "Mccormick & Co Inc",
+     "cik": "63754",
+     "revenue": 1873900000.0,
+     "profit": 1016200000.0,
+     "expenses": 857700000.0,
+     "periodEnd": "2026-02-28",
+     "filed": "2026-03-31"
     }
    ]
   },
