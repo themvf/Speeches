@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-07T23:33:50Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
- "tickerCount": 885,
+ "tickerCount": 884,
  "industries": [
   {
    "sic": "7372",
@@ -8828,16 +8828,6 @@
      "expenses": 857700000.0,
      "periodEnd": "2026-02-28",
      "filed": "2026-03-31"
-    },
-    {
-     "ticker": "UTZ",
-     "name": "Utz Brands, Inc.",
-     "cik": "1739566",
-     "revenue": 361300000.0,
-     "profit": -1700000.0,
-     "expenses": 363000000.0,
-     "periodEnd": "2026-03-29",
-     "filed": "2026-05-06"
     }
    ]
   },

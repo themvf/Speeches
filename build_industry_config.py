@@ -131,7 +131,7 @@ UNIVERSE: List[str] = [
     # ── Food, beverage & household ──
     "KO", "PEP", "PG", "MDLZ", "GIS", "HSY", "CAG", "CPB", "SJM",
     "KHC", "HRL", "TSN", "STZ", "TAP", "MNST", "CELH", "KDP", "CL", "KMB", "CHD", "EL",
-    "BROS", "COCO", "UTZ", "LW", "FRPT", "POST", "MKC", "BG", "ADM", "INGR",
+    "BROS", "COCO", "LW", "FRPT", "POST", "MKC", "BG", "ADM", "INGR",
     "SYY", "USFD", "PFGC", "DAR", "FLO",
     # ── Restaurants ──
     "MCD", "SBUX", "CMG", "YUM", "QSR", "DPZ", "DRI", "TXRH", "WEN", "SHAK", "CAVA", "WING",
