@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T21:45:42Z",
+ "generatedAt": "2026-12-08T21:59:50Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 884,
  "industries": [
@@ -10282,8 +10282,8 @@
      "name": "Gamestop Corp.",
      "cik": "1326380",
      "revenue": 835300000.0,
-     "profit": 389600000.0,
-     "expenses": 445700000.0,
+     "profit": 389700000.0,
+     "expenses": 445600000.0,
      "sharesOutstanding": 448375157.0,
      "periodEnd": "2026-05-02",
      "filed": "2026-06-11"
