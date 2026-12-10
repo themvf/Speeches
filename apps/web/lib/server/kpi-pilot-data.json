@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T19:33:09Z",
+ "generatedAt": "2026-12-10T00:19:59Z",
  "source": "SEC XBRL via edgartools (SEC-8: all public companies; Tier A + segment revenues)",
  "companies": {
   "AAPL": {
@@ -2012,11 +2012,6 @@
      "unit": "usd_per_share",
      "series": [
       {
-       "end": "2024-10-27",
-       "value": 0.78,
-       "derived": false
-      },
-      {
        "end": "2025-01-26",
        "value": 0.89,
        "derived": true
@@ -2050,6 +2045,11 @@
        "end": "2026-07-26",
        "value": 2.46,
        "derived": false
+      },
+      {
+       "end": "2026-10-25",
+       "value": 2.7,
+       "derived": false
       }
      ]
     },
@@ -2057,11 +2057,6 @@
      "label": "Revenue",
      "unit": "usd",
      "series": [
-      {
-       "end": "2024-10-27",
-       "value": 97000000.0,
-       "derived": false
-      },
       {
        "end": "2025-01-26",
        "value": 126000000.0,
@@ -2096,6 +2091,11 @@
        "end": "2026-07-26",
        "value": 7198000000.0,
        "derived": false
+      },
+      {
+       "end": "2026-10-25",
+       "value": 8234000000.0,
+       "derived": false
       }
      ]
     },
@@ -2103,11 +2103,6 @@
      "label": "Net income",
      "unit": "usd",
      "series": [
-      {
-       "end": "2024-10-27",
-       "value": 19309000000.0,
-       "derived": false
-      },
       {
        "end": "2025-01-26",
        "value": 22091000000.0,
@@ -2141,6 +2136,11 @@
       {
        "end": "2026-07-26",
        "value": 59688000000.0,
+       "derived": false
+      },
+      {
+       "end": "2026-10-25",
+       "value": 65287000000.0,
        "derived": false
       }
      ]
