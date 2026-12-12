@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T15:30:37Z",
+ "generatedAt": "2026-12-12T03:04:56Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 884,
  "industries": [
@@ -8126,7 +8126,7 @@
      "profit": 861000000.0,
      "sharesOutstanding": 612575611.0,
      "periodEnd": "2025-11-08",
-     "filed": "2025-12-12"
+     "filed": "2026-12-11"
     },
     {
      "ticker": "SFM",
