@@ -115,7 +115,7 @@ UNIVERSE: List[str] = [
     "ABT", "TMO", "DHR", "MDT", "SYK", "BSX", "BDX", "ISRG", "EW", "ZBH",
     "BAX", "A", "IQV", "RMD", "DXCM", "PODD", "ALGN", "WAT", "MTD", "ILMN",
     "GEHC", "SOLV", "STE", "COO", "TFX", "PEN", "RVTY", "AVTR", "CRL",
-    "TECH", "BIO", "IRTC", "GMED",
+    "BIO", "IRTC", "GMED",
     # ── Managed care & health services ──
     "UNH", "CVS", "CI", "HUM", "ELV", "CNC", "MOH", "MCK", "COR", "CAH", "HCA", "UHS", "DVA",
     "THC", "EHC", "ENSG", "CHE", "OSCR", "HIMS", "DOCS", "TDOC", "LH", "DGX", "CLOV",
@@ -143,13 +143,13 @@ UNIVERSE: List[str] = [
     "XOM", "CVX", "COP", "OXY", "EOG", "DVN", "FANG", "APA", "SLB", "HAL", "BKR", "NOV", "FTI", "PSX", "VLO", "MPC", "OKE", "KMI", "WMB", "LNG",
     "EQT", "AR", "RRC", "EXE", "MTDR", "PR", "CHRD", "SM", "MUR", "CRC",
     "ET", "EPD", "TRGP", "WES", "PAA", "DTM", "DINO", "PBF", "DK",
-    "LBRT", "HP", "PTEN", "RIG", "VAL", "NE", "WFRD", "TDW",
+    "LBRT", "HP", "PTEN", "RIG", "NE", "WFRD", "TDW",
     # ── Clean energy & power equipment ──
     "FSLR", "ENPH", "SEDG", "RUN", "NXT", "ARRY", "BE", "PLUG", "GEV", "FLNC",
     # ── Utilities & power ──
     "NEE", "DUK", "SO", "D", "AEP", "EXC", "XEL", "ED", "WEC", "ES",
     "PEG", "SRE", "PCG", "EIX", "FE", "AEE", "CMS", "DTE", "PPL", "VST", "CEG", "NRG",
-    "ETR", "CNP", "NI", "LNT", "EVRG", "PNW", "ATO", "AES", "IDA", "OGE", "TLN",
+    "ETR", "CNP", "NI", "LNT", "EVRG", "PNW", "ATO", "IDA", "OGE", "TLN",
     # ── Airlines & travel ──
     "DAL", "UAL", "AAL", "LUV", "ALK", "JBLU", "RCL", "CCL", "NCLH", "MAR", "HLT", "H", "WH",
     "SKYW", "ALGT", "TCOM", "VIK",

@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-15T07:20:16Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
- "tickerCount": 884,
+ "tickerCount": 881,
  "industries": [
   {
    "sic": "7372",
@@ -4673,17 +4673,6 @@
      "sharesOutstanding": 212596462.0,
      "periodEnd": "2025-09-30",
      "filed": "2026-11-04"
-    },
-    {
-     "ticker": "TECH",
-     "name": "Bio-Techne Corp",
-     "cik": "842023",
-     "revenue": 311415000.0,
-     "profit": 51047000.0,
-     "expenses": 260368000.0,
-     "sharesOutstanding": 156568751.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-05-06"
     }
    ]
   },
@@ -6021,17 +6010,6 @@
      "profit": 71000000.0,
      "expenses": 1010000000.0,
      "sharesOutstanding": 1116441176.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-05-05"
-    },
-    {
-     "ticker": "VAL",
-     "name": "Valaris Ltd",
-     "cik": "314808",
-     "revenue": 7500000.0,
-     "profit": -16400000.0,
-     "expenses": 23900000.0,
-     "sharesOutstanding": 69251780.0,
      "periodEnd": "2026-03-31",
      "filed": "2026-05-05"
     }
@@ -9506,23 +9484,6 @@
      "sharesOutstanding": 125045301.0,
      "periodEnd": "2026-03-31",
      "filed": "2026-04-30"
-    }
-   ]
-  },
-  {
-   "sic": "4991",
-   "label": "Cogeneration Services & Small Power Producers",
-   "tickers": [
-    {
-     "ticker": "AES",
-     "name": "Aes Corp",
-     "cik": "874761",
-     "revenue": 3180000000.0,
-     "profit": 487000000.0,
-     "expenses": 2693000000.0,
-     "sharesOutstanding": 713157713.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-05-05"
     }
    ]
   },
