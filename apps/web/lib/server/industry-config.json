@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T07:20:16Z",
+ "generatedAt": "2026-12-16T04:41:27Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 881,
  "industries": [
@@ -5966,56 +5966,6 @@
    ]
   },
   {
-   "sic": "1381",
-   "label": "Drilling Oil & Gas Wells",
-   "tickers": [
-    {
-     "ticker": "HP",
-     "name": "Helmerich & Payne, Inc.",
-     "cik": "46765",
-     "revenue": 906426000.0,
-     "profit": -58609000.0,
-     "expenses": 965035000.0,
-     "sharesOutstanding": 99930952.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-05-07"
-    },
-    {
-     "ticker": "NE",
-     "name": "Noble Corp Plc",
-     "cik": "1895262",
-     "revenue": 785690000.0,
-     "profit": 120725000.0,
-     "expenses": 664965000.0,
-     "sharesOutstanding": 159545944.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-04-27"
-    },
-    {
-     "ticker": "PTEN",
-     "name": "Patterson Uti Energy Inc",
-     "cik": "889900",
-     "revenue": 1111101000.0,
-     "profit": -24627000.0,
-     "expenses": 1135728000.0,
-     "sharesOutstanding": 379617653.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-04-28"
-    },
-    {
-     "ticker": "RIG",
-     "name": "Transocean Ltd.",
-     "cik": "1451505",
-     "revenue": 1081000000.0,
-     "profit": 71000000.0,
-     "expenses": 1010000000.0,
-     "sharesOutstanding": 1116441176.0,
-     "periodEnd": "2026-03-31",
-     "filed": "2026-05-05"
-    }
-   ]
-  },
-  {
    "sic": "6411",
    "label": "Insurance Agents, Brokers & Service",
    "tickers": [
@@ -6504,6 +6454,56 @@
      "sharesOutstanding": 344682131.0,
      "periodEnd": "2026-04-03",
      "filed": "2026-05-01"
+    }
+   ]
+  },
+  {
+   "sic": "1381",
+   "label": "Drilling Oil & Gas Wells",
+   "tickers": [
+    {
+     "ticker": "HP",
+     "name": "Helmerich & Payne, Inc.",
+     "cik": "46765",
+     "revenue": 906426000.0,
+     "profit": -58609000.0,
+     "expenses": 965035000.0,
+     "sharesOutstanding": 99930952.0,
+     "periodEnd": "2026-03-31",
+     "filed": "2026-05-07"
+    },
+    {
+     "ticker": "NE",
+     "name": "Noble Corp Plc",
+     "cik": "1895262",
+     "revenue": 785690000.0,
+     "profit": 120725000.0,
+     "expenses": 664965000.0,
+     "sharesOutstanding": 159545944.0,
+     "periodEnd": "2026-03-31",
+     "filed": "2026-04-27"
+    },
+    {
+     "ticker": "PTEN",
+     "name": "Patterson Uti Energy Inc",
+     "cik": "889900",
+     "revenue": 1111101000.0,
+     "profit": -24627000.0,
+     "expenses": 1135728000.0,
+     "sharesOutstanding": 379617653.0,
+     "periodEnd": "2026-03-31",
+     "filed": "2026-04-28"
+    },
+    {
+     "ticker": "RIG",
+     "name": "Transocean Ltd.",
+     "cik": "1451505",
+     "revenue": 1081000000.0,
+     "profit": 71000000.0,
+     "expenses": 1010000000.0,
+     "sharesOutstanding": 1116441176.0,
+     "periodEnd": "2026-03-31",
+     "filed": "2026-05-05"
     }
    ]
   },
