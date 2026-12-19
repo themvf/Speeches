@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T16:05:19Z",
+ "generatedAt": "2026-12-19T00:46:32Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 881,
  "industries": [
@@ -62,7 +62,7 @@
      "expenses": 128100000.0,
      "sharesOutstanding": 587882400.0,
      "periodEnd": "2025-11-30",
-     "filed": "2025-12-19",
+     "filed": "2026-12-18",
      "subIndustry": "Cybersecurity"
     },
     {
