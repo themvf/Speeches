@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-15T08:45:45Z",
- "checkedCount": 884,
- "flaggedCount": 3,
+ "generatedAt": "2026-12-21T20:19:02Z",
+ "checkedCount": 881,
+ "flaggedCount": 4,
  "candidates": [
   {
    "ticker": "EQR",
@@ -30,6 +30,15 @@
    "confidence": "high",
    "evidence": "CIK's own submissions now list ['LAWIL', 'LNWO'] instead of LNW",
    "suggestedNewTicker": "LAWIL",
+   "yahooQuoteAlive": true
+  },
+  {
+   "ticker": "SYY",
+   "name": "Sysco Corp",
+   "cik": "0000096021",
+   "reason": "uncertain",
+   "confidence": "low",
+   "evidence": "Missing from SEC's bulk ticker file, but the CIK's own feed still lists SYY with no deregistration filing - possibly a data lag",
    "yahooQuoteAlive": true
   }
  ]
