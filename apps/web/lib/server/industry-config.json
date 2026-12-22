@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T19:41:46Z",
+ "generatedAt": "2026-12-22T17:25:19Z",
  "source": "SEC EDGAR: SIC from submissions API, financials from XBRL frames API",
  "tickerCount": 881,
  "industries": [
@@ -4741,7 +4741,7 @@
      "expenses": 5731685000.0,
      "sharesOutstanding": 141820715.0,
      "periodEnd": "2025-11-30",
-     "filed": "2025-12-23"
+     "filed": "2026-12-22"
     },
     {
      "ticker": "LAD",
